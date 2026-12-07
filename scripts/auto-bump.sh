@@ -6,9 +6,10 @@
 #
 # Sets startos/versions/current.ts to `<upstream>:0` (a new upstream always
 # starts at package revision 0), resets ALLOW_DOWNGRADE to false, updates `ARG
-# ASICSEER_REF` in the Dockerfile, then commits the bump to master; Check
-# Upstream then dispatches Tag and Release. Check that every patch in
-# patches/apply.py still applies to the new source first.
+# ASICSEER_REF` and `ARG ASICSEER_COMMIT` (the commit the tag points to) in the
+# Dockerfile, then commits the bump to master; Check Upstream then dispatches
+# Tag and Release. The build still fails unless that commit is signed by
+# ASICSEER_SIGNING_KEY and every patch in patches/apply.py applies.
 #
 # DRY_RUN=1 edits and commits locally but skips the push.
 set -euo pipefail
@@ -35,7 +36,16 @@ if [ "$HIGHEST" = "$CURRENT_UPSTREAM" ]; then
   exit 0
 fi
 NEW_VERSION="${UPSTREAM}:0"
-echo "Bumping $CURRENT_VERSION -> $NEW_VERSION"
+
+# An annotated tag's `^{}` line names the commit; a lightweight tag's own does.
+REFS=$(git ls-remote https://github.com/cculianu/asicseer-pool.git "refs/tags/${TAG}" "refs/tags/${TAG}^{}")
+COMMIT=$(printf '%s\n' "$REFS" | awk '$2 ~ /\^\{\}$/ {print $1}')
+[ -n "$COMMIT" ] || COMMIT=$(printf '%s\n' "$REFS" | awk '{print $1}' | head -1)
+if ! printf '%s' "$COMMIT" | grep -Eq '^[0-9a-f]{40}$'; then
+  echo "Could not resolve the commit for $TAG" >&2
+  exit 1
+fi
+echo "Bumping $CURRENT_VERSION -> $NEW_VERSION ($TAG = $COMMIT)"
 
 python3 - "$CURRENT_FILE" "$NEW_VERSION" "$UPSTREAM" <<'PY'
 import re, sys
@@ -54,6 +64,7 @@ open(path, 'w').write(src)
 PY
 
 sed -i -E "s|^ARG ASICSEER_REF=.*|ARG ASICSEER_REF=${TAG}|" Dockerfile
+sed -i -E "s|^ARG ASICSEER_COMMIT=.*|ARG ASICSEER_COMMIT=${COMMIT}|" Dockerfile
 
 git add "$CURRENT_FILE" Dockerfile
 git -c user.name="github-actions[bot]" \

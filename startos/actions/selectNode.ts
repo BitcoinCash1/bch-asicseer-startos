@@ -25,9 +25,9 @@ export const selectNode = sdk.Action.withInput(
     nodePackageId: Value.select({
       name: i18n('Node Backend'),
       description: i18n(
-        'The node must be installed and fully synced before the pool can mine on it.',
+        'Choose a node you have installed. Blocks found before it has fully synced are rejected by the network.\n- Bitcoin Cash Node: nothing more to set up\n- Bitcoin Cash Daemon: nothing more to set up\n- Flowee the Hub: raises a task on Flowee to register the login the pool uses\n- Knuth: raises a task on Knuth to turn on JSON-RPC and its full database mode',
       ),
-      default: 'bitcoincashd',
+      default: null,
       values: {
         bitcoincashd: i18n('Bitcoin Cash Node'),
         bchd: i18n('Bitcoin Cash Daemon'),
@@ -37,10 +37,10 @@ export const selectNode = sdk.Action.withInput(
     }),
   }),
 
-  async () => ({
-    nodePackageId:
-      (await storeJson.read().once())?.nodePackageId ?? 'bitcoincashd',
-  }),
+  async () => {
+    const store = await storeJson.read().once()
+    return store?.nodeConfirmed ? { nodePackageId: store.nodePackageId } : null
+  },
 
   async ({ effects, input }) => {
     // `main` reads this selection through a `.const()`, so writing it here is
@@ -54,8 +54,8 @@ export const selectNode = sdk.Action.withInput(
 
     // Flowee keeps only a hash of each RPC password and cannot hand one back,
     // so the credential the pool dials it with is minted in `seedFiles` and has
-    // to be registered there. Raised on selection rather than from
-    // `setupDependencies`, which re-runs on every init and would keep asking.
+    // to be registered there. Raised on selection rather than from the
+    // dependency's init, which re-runs on every init and would keep asking.
     const store = await storeJson.read().once()
     await sdk.action.createTask(
       effects,
