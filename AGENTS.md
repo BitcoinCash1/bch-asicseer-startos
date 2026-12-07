@@ -88,7 +88,7 @@ near-replica of that copy: every difference must be one of those listed below.
   that publishes it) with a recurring autoconfig task on Knuth for JSON-RPC and
   full database mode (utils, dependencies, selectNode, manifest i18n, i18n);
   `ALLOW_DOWNGRADE` in `current.ts`; `check-upstream.yml` + `scripts/auto-bump.sh`
-  (daily upstream tag check; commits
+  (daily upstream tag check; sets `ASICSEER_REF` and `ASICSEER_COMMIT`, commits
   the bump to `master` and dispatches Tag and Release; `tagAndRelease.yml`
   accepts that dispatch); `dependabot.yml`; `session-link-guard.yml`;
   `scripts/setup-vm-forwarding*` (LAN port forwarding for StartOS in a

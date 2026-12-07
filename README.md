@@ -225,7 +225,7 @@ A restored instance comes back on the same node with the same fee address, re-re
 
 ## Upstream Updates
 
-`check-upstream.yml` looks for a new ASICSeer release tag daily. When one appears, `scripts/auto-bump.sh` sets `startos/versions/current.ts` to `<upstream>:0`, resets `ALLOW_DOWNGRADE` to `false`, updates `ARG ASICSEER_REF` in the `Dockerfile`, commits the bump straight to `master`, and the workflow dispatches Tag and Release, which builds and publishes the new version. If a patch in `patches/apply.py` no longer applies to the new source, the build stops and nothing is released. Package-only fixes bump the revision after the colon by hand.
+`check-upstream.yml` looks for a new ASICSeer release tag daily. When one appears, `scripts/auto-bump.sh` sets `startos/versions/current.ts` to `<upstream>:0`, resets `ALLOW_DOWNGRADE` to `false`, sets `ARG ASICSEER_REF` and `ARG ASICSEER_COMMIT` in the `Dockerfile` to the new tag and the commit it points to, commits the bump straight to `master`, and the workflow dispatches Tag and Release. If that commit is not signed by `ASICSEER_SIGNING_KEY`, or a patch in `patches/apply.py` no longer applies to the new source, the build stops and nothing is released. Package-only fixes bump the revision after the colon by hand.
 
 ## Quick Reference for AI Consumers
 
