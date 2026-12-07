@@ -1,30 +1,13 @@
 {
   "name": "bch-asicseer-startos",
-  "scripts": {
-    "build": "rm -rf ./javascript && ncc build startos/index.ts -o ./javascript",
-    "prettier": "prettier --write startos",
-    "check": "tsc --noEmit"
-  },
   "dependencies": {
-    "@start9labs/start-sdk": "2.0.9",
+    "@start9labs/start-sdk": "4.1.0",
     "bitcoin-cash-daemon-startos": "github:Start9-Community/bitcoin-cash-daemon-startos#next",
     "bitcoin-cash-node-startos": "github:Start9-Community/bitcoin-cash-node-startos#next",
     "flowee-startos": "github:Start9-Community/flowee-the-hub-startos#next",
-    "knuth-bch-startos": "github:Start9-Community/knuth-bch-startos#master"
+    "knuth-bch-startos": "github:BitcoinCash1/knuth-bch-startos#master"
   },
   "overrides": {
     "@start9labs/start-sdk": "$@start9labs/start-sdk"
-  },
-  "devDependencies": {
-    "@types/node": "^22.19.0",
-    "@vercel/ncc": "^0.38.4",
-    "prettier": "^3.6.2",
-    "typescript": "^6.0.3"
-  },
-  "prettier": {
-    "trailingComma": "all",
-    "tabWidth": 2,
-    "semi": false,
-    "singleQuote": true
   }
 }
