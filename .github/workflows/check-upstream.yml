@@ -6,8 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  actions: write
+  contents: read
 
 jobs:
   check:
@@ -21,6 +20,7 @@ jobs:
       - name: Check for a new upstream ASICSeer release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AUTO_BUMP_DEPLOY_KEY: ${{ secrets.AUTO_BUMP_DEPLOY_KEY }}
         run: |
           set -euo pipefail
           LATEST=$(git ls-remote --tags --refs https://github.com/cculianu/asicseer-pool.git 'v*' |
@@ -35,8 +35,6 @@ jobs:
 
 
           echo "Updating $CURRENT -> $LATEST"
-          BEFORE=$(git rev-parse HEAD)
-          bash scripts/auto-bump.sh "$LATEST"
-          # GITHUB_TOKEN pushes do not start Tag and Release.
-          if [ "$(git rev-parse HEAD)" != "$BEFORE" ]; then gh workflow run tagAndRelease.yml; fi
+          # The deploy-key push starts Tag and Release on its own.
+          bash scripts/with-deploy-key.sh bash scripts/auto-bump.sh "$LATEST"
         shell: bash
