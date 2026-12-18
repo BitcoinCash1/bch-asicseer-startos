@@ -13,10 +13,12 @@ var url = require('url')
 // back only when it starts, so the markers live outside that directory.
 var HIDE_DIR = '/data/pool/log/hidden'
 
-// Accept cashaddr (bitcoincash:q/p...) and legacy base58 (1.../3...) addresses.
-// Also allow bare cashaddr without the "bitcoincash:" prefix (some pools strip it).
+// Accept cashaddr with the prefix of any chain the pool mines (bitcoincash:,
+// bchtest: on testnet and chipnet, bchreg: on regtest) or without one, and
+// legacy base58 (1.../3... on mainnet, m.../n.../2... on the test chains).
+// The pool names each user file after the address exactly as the miner sent it.
 var SAFE_ADDR =
-  /^(bitcoincash:[pq][a-z0-9]{41,50}|[pq][a-z0-9]{41,50}|[13][a-zA-Z0-9]{25,34})$/i
+  /^((bitcoincash|bchtest|bchreg):)?[pq][a-z0-9]{41,50}$|^[13mn2][a-zA-Z0-9]{25,34}$/i
 
 // Only the dashboard itself may hide. A browser sends Origin on every POST;
 // when present it must name the host the request was sent to (nginx passes the
