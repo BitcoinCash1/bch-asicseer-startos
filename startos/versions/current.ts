@@ -8,13 +8,13 @@ import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 const ALLOW_DOWNGRADE = false
 
 export const current = VersionInfo.of({
-  version: '1.5.4:34',
+  version: '1.5.4:35',
   releaseNotes: {
-    en_US: `- Hide on the dashboard now also works for chipnet, testnet and regtest addresses (bchtest: and bchreg:), which it refused before.`,
-    es_ES: `- Hide en el panel ahora también funciona con direcciones de chipnet, testnet y regtest (bchtest: y bchreg:), que antes rechazaba.`,
-    de_DE: `- Hide im Dashboard funktioniert jetzt auch für Chipnet-, Testnet- und Regtest-Adressen (bchtest: und bchreg:), die es bisher ablehnte.`,
-    pl_PL: `- Hide w panelu działa teraz także dla adresów chipnet, testnet i regtest (bchtest: i bchreg:), które wcześniej odrzucał.`,
-    fr_FR: `- Hide dans le tableau de bord fonctionne désormais aussi pour les adresses chipnet, testnet et regtest (bchtest: et bchreg:), qu’il refusait auparavant.`,
+    en_US: `- Connection Info no longer lists the internal bridge address (startos.internal) that external miners cannot reach on StartOS 0.4.3.`,
+    es_ES: `- Información de conexión ya no muestra la dirección interna del puente (startos.internal) que los mineros externos no pueden alcanzar en StartOS 0.4.3.`,
+    de_DE: `- Verbindungsinformationen zeigt die interne Bridge-Adresse (startos.internal), die externe Miner unter StartOS 0.4.3 nicht erreichen können, nicht mehr an.`,
+    pl_PL: `- Informacje o połączeniu nie wyświetlają już wewnętrznego adresu mostka (startos.internal), do którego zewnętrzne koparki nie mają dostępu w StartOS 0.4.3.`,
+    fr_FR: `- Infos de connexion n’affiche plus l’adresse de pont interne (startos.internal) inaccessible aux mineurs externes sous StartOS 0.4.3.`,
   },
   migrations: {
     up: async ({ effects }) => {},
