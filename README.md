@@ -61,11 +61,12 @@ One volume, plus a read-only view of what the selected node publishes for its de
 | `main`                   | `/data`                               | The pool's configuration and logs                          |
 | The node's `public` (ro) | `/mnt/node-public`, package code only | `rpc/rpc.json`: the node's chain, sync state and RPC login |
 
-| Path                 | Written by | Holds                                   |
-| -------------------- | ---------- | --------------------------------------- |
-| `pool/asicseer.conf` | `main`     | The pool configuration                  |
-| `pool/log/`          | The pool   | Share and block history, and the totals |
-| `store.json`         | Actions    | Everything the user configures          |
+| Path                 | Written by    | Holds                                         |
+| -------------------- | ------------- | --------------------------------------------- |
+| `pool/asicseer.conf` | `main`        | The pool configuration                        |
+| `pool/log/`          | The pool      | Share and block history, and the totals       |
+| `pool/log/hidden/`   | The dashboard | Addresses hidden from the worker list by Hide |
+| `store.json`         | Actions       | Everything the user configures                |
 
 **Share-log retention is bounded.** The dashboard keeps and counts the newest 500 share-log files and removes empty height directories untouched for an hour. The entrypoint refreshes the current and next two height directories every 30 seconds to protect live logging paths from that cleanup.
 
@@ -121,7 +122,7 @@ Two interfaces.
 
 **Stratum is unencrypted, and that is the protocol, not a choice here.** Mining hardware speaks it in the clear.
 
-**Neither interface is authenticated**, and for the stratum port that is how a pool works: a miner identifies itself by putting **its own** payout address in the username, and the password is ignored. Anyone who can reach the port can mine here and be paid to their own address, paying you the pool fee for the privilege — so exposure is a question of whether you want to run a public pool, not of whether someone can take your money. Anyone who can reach the dashboard sees your mining statistics and can remove a worker from its list. Another website open in your browser can do neither: the delete endpoint (`assets/delete-worker.js`) refuses a request whose `Origin` is not the dashboard's own host or that lacks the header the dashboard sends, and the dashboard serves no CORS headers.
+**Neither interface is authenticated**, and for the stratum port that is how a pool works: a miner identifies itself by putting **its own** payout address in the username, and the password is ignored. Anyone who can reach the port can mine here and be paid to their own address, paying you the pool fee for the privilege — so exposure is a question of whether you want to run a public pool, not of whether someone can take your money. Anyone who can reach the dashboard sees your mining statistics and can hide an address from its worker list. Hide only writes a marker under `pool/log/hidden/` and never changes or deletes a file the pool wrote, so the address keeps its shares and unpaid payout credit, and it shows again with its next share. Another website open in your browser can do neither: the hide endpoint (`assets/delete-worker.js`) refuses a request whose `Origin` is not the dashboard's own host or that lacks the header the dashboard sends, and the dashboard serves no CORS headers.
 
 ## Installation and First-Run Flow
 

@@ -1,19 +1,24 @@
 'use strict'
 // Tiny HTTP server: handles POST /api/delete-worker?address=<addr>
-// Writes a tombstone so stats-api.sh suppresses the worker even after the pool
-// daemon recreates the user file from its in-memory state.
+// Hides an address's workers in the dashboard. It writes a marker that
+// stats-api.sh reads; it never deletes or changes anything the pool wrote.
 // Listens on 127.0.0.1:8181 only; nginx proxies /api/delete-worker to it.
 var http = require('http')
 var fs = require('fs')
 var path = require('path')
 var url = require('url')
 
+// The pool keeps each address's shares and unpaid payout credit (accumulated,
+// postponed, herp, lns) in /data/pool/log/users/<address> and reads that file
+// back only when it starts, so the markers live outside that directory.
+var HIDE_DIR = '/data/pool/log/hidden'
+
 // Accept cashaddr (bitcoincash:q/p...) and legacy base58 (1.../3...) addresses.
 // Also allow bare cashaddr without the "bitcoincash:" prefix (some pools strip it).
 var SAFE_ADDR =
   /^(bitcoincash:[pq][a-z0-9]{41,50}|[pq][a-z0-9]{41,50}|[13][a-zA-Z0-9]{25,34})$/i
 
-// Only the dashboard itself may delete. A browser sends Origin on every POST;
+// Only the dashboard itself may hide. A browser sends Origin on every POST;
 // when present it must name the host the request was sent to (nginx passes the
 // client's Host through). The custom header can't be set by a cross-site form
 // or simple request, and with no CORS headers here its preflight fails.
@@ -64,30 +69,21 @@ http
     }
 
     // path.basename strips any directory traversal attempts
-    var safeAddr = path.basename(address)
-    var filePath = '/data/pool/log/users/' + safeAddr
-    var tombPath = '/data/pool/log/users/.tomb.' + safeAddr
+    var markPath = path.join(HIDE_DIR, path.basename(address))
     var nowSec = Math.floor(Date.now() / 1000)
 
-    // Write tombstone first — stats-api.sh checks this to suppress the worker
-    // even after the pool daemon rewrites the user file from its in-memory state.
-    // The tombstone is cleared automatically when lastshare advances past it.
-    fs.writeFile(tombPath, String(nowSec), function (tombErr) {
-      if (tombErr) {
+    // stats-api.sh leaves the address out of the worker list while its newest
+    // share is not newer than this time, and removes the marker once it is.
+    fs.mkdir(HIDE_DIR, { recursive: true }, function (dirErr) {
+      if (dirErr) {
         res.writeHead(500)
-        res.end(
-          JSON.stringify({
-            ok: false,
-            error: 'Could not write tombstone: ' + tombErr.message,
-          }),
-        )
+        res.end(JSON.stringify({ ok: false, error: dirErr.message }))
         return
       }
-      // Also delete the user file (best-effort; daemon may recreate it)
-      fs.unlink(filePath, function (unlinkErr) {
-        if (unlinkErr && unlinkErr.code !== 'ENOENT') {
+      fs.writeFile(markPath, String(nowSec), function (markErr) {
+        if (markErr) {
           res.writeHead(500)
-          res.end(JSON.stringify({ ok: false, error: unlinkErr.message }))
+          res.end(JSON.stringify({ ok: false, error: markErr.message }))
           return
         }
         res.writeHead(200)
