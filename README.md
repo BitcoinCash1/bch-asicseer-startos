@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="icon.png" alt="ASICSeer Logo" width="21%">
+  <img src="icon.svg" alt="ASICSeer Logo" width="21%">
 </p>
 
 # ASICSeer on StartOS
