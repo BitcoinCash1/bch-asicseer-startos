@@ -15,15 +15,6 @@ SHARELOG_KEEP=500
 mkdir -p "$API_DIR"
 rm -f "${API_DIR}"/sharelog-debug-*.json
 
-# Earlier releases kept the dashboard's hide markers as users/.tomb.<addr>,
-# where the pool reads every file as a miner's record when it starts.
-for TOMB in /data/pool/log/users/.tomb.*; do
-  if [ -f "$TOMB" ]; then
-    mkdir -p /data/pool/log/hidden
-    mv -f "$TOMB" "/data/pool/log/hidden/${TOMB##*/.tomb.}"
-  fi
-done
-
 # ── jq helper: parse hashrate suffix string ("1.234T") to numeric H/s ──
 # Both asicseer-pool and ckpool use suffix_string() which produces
 # uppercase single-char suffixes: "", "K", "M", "G", "T", "P", "E".
