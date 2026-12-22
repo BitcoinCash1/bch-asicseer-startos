@@ -132,7 +132,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
   const payoutChain = addressChain(payoutAddress)
 
   const raisePayoutTask = (reason: string) =>
-    sdk.action.createOwnTask(effects, configure, 'critical', {
+    sdk.action.createOwnTask(effects, configure, 'important', {
       replayId: 'payout-address',
       reason,
     })
