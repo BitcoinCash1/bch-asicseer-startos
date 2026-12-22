@@ -389,7 +389,7 @@
     var defaultEmptyText =
       'No miners connected yet. Point your ASIC at the stratum URL above to get started.'
 
-    // Show all workers including dead ones so the delete button is accessible.
+    // Show all workers including dead ones so the Hide button is accessible.
     var activeWorkers = allWorkers
 
     badge.textContent = totalConnected + ' connected'
@@ -481,11 +481,11 @@
       html += '<td>' + lastShare + '</td>'
       html += '<td><span class="status-dot ' + status + '"></span>'
       html += statusLabel + '</td>'
-      var addrForDelete = (w.worker || w.user || '').split(/[._]/)[0]
+      var addrForHide = (w.worker || w.user || '').split(/[._]/)[0]
       html +=
         '<td><button class="delete-btn" data-address="' +
-        escapeHtml(addrForDelete) +
-        '" title="Remove worker from stats">Delete</button></td>'
+        escapeHtml(addrForHide) +
+        '" title="Hide this address from the list until it submits a new share. Its shares and payout credit are kept.">Hide</button></td>'
       html += '</tr>'
     }
 
@@ -721,7 +721,7 @@
     svg.insertBefore(defs, svg.firstChild)
   }
 
-  // Delete button — event delegation on the workers tbody
+  // Hide button — event delegation on the workers tbody
   var workersTbody = document.getElementById('workers-tbody')
   if (workersTbody) {
     workersTbody.addEventListener('click', function (e) {
@@ -746,12 +746,12 @@
             if (row) row.parentNode.removeChild(row)
           } else {
             btn.disabled = false
-            btn.textContent = 'Delete'
+            btn.textContent = 'Hide'
           }
         })
         .catch(function () {
           btn.disabled = false
-          btn.textContent = 'Delete'
+          btn.textContent = 'Hide'
         })
     })
   }

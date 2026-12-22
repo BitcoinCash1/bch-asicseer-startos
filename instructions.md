@@ -28,6 +28,8 @@ Every block the pool finds is split in its coinbase between the miners that work
 
 Current hashrate, accepted shares, connected workers, the best share found so far, and recent blocks. Workers appear a minute or two after they start submitting.
 
+**Hide** on a worker row takes that address out of the list until it submits another share. It deletes nothing: the pool keeps the shares of that address and the payout credit it has built up.
+
 ### Actions
 
 - **Configure** — your payout address, the fee the pool keeps from each block, the identifier written into the coinbase of blocks you find, the difficulty new miners start at, and whether to keep the developer donation. Saving restarts the pool.
