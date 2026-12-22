@@ -17,13 +17,22 @@ export const connectionInfo = sdk.Action.withoutInput(
 
   async ({ effects }) => {
     // The addresses miners on the network can reach the stratum endpoint at.
+    // Drop bridge-only private domains (startos.internal) that SDK 4.1.0 leaves in nonLocal.
     const urls =
       (await sdk.host
         .getOwn(effects, 'pool-mining', (host) =>
           Object.values(host?.bindings ?? {})
             .flatMap((b) => Object.values(b.interfaces))
             .find((i) => i.id === poolInterfaceId)
-            ?.addressInfo.nonLocal.format(),
+            ?.addressInfo.nonLocal.filter({
+              exclude: {
+                predicate: (h) =>
+                  h.metadata.kind === 'private-domain' &&
+                  h.metadata.gateways.length > 0 &&
+                  h.metadata.gateways.every((g) => g === 'lxcbr0'),
+              },
+            })
+            .format(),
         )
         .once()) ?? []
 
@@ -32,7 +41,7 @@ export const connectionInfo = sdk.Action.withoutInput(
         version: '1',
         title: i18n('Connection Info'),
         message: i18n(
-          'No mining address is available yet. Start the pool and try again.',
+          'No mining address is available. Check which mining addresses are enabled in the Interfaces tab.',
         ),
         result: null,
       }
