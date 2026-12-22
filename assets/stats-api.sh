@@ -103,6 +103,7 @@ read_users_data() {
 # which is the number an ASIC's own cgminer API reports as `Accepted`.
 read_workers_data() {
   UDIR="/data/${1}/log/users"
+  HDIR="/data/${1}/log/hidden"
   CLIENTS="/data/${1}/log/clients.json"
   NOW=$(date +%s)
 
@@ -166,20 +167,19 @@ read_workers_data() {
     for FILE in "$UDIR"/*; do
       [ -f "$FILE" ] || continue
 
-      # Tombstone check: skip workers deleted via the UI until they reconnect.
-      # The pool daemon rewrites user files from memory even after deletion, so
-      # we use a .tomb.<addr> marker. If lastshare <= tombstone time the worker
-      # hasn't submitted a new share since deletion — suppress it. When lastshare
-      # advances past the tombstone the miner reconnected; clear the tombstone.
+      # Hidden check: skip an address hidden with the dashboard's Hide button
+      # until it submits a new share. delete-worker.js writes the hide time to
+      # hidden/<addr>. While the newest lastshare is not newer, leave it out;
+      # once it is, the miner is back, so drop the marker.
       ADDR=$(basename "$FILE")
-      TOMB="$UDIR/.tomb.$ADDR"
-      if [ -f "$TOMB" ]; then
-        TOMB_TS=$(tr -cd '0-9' < "$TOMB" 2>/dev/null)
+      MARK="$HDIR/$ADDR"
+      if [ -f "$MARK" ]; then
+        MARK_TS=$(tr -cd '0-9' < "$MARK" 2>/dev/null)
         MAX_LS=$(jq -r '[(.worker // .workers // [])[].lastshare // 0] | if length == 0 then 0 else max end' "$FILE" 2>/dev/null || echo 0)
-        if [ -n "$TOMB_TS" ] && [ "${MAX_LS:-0}" -le "${TOMB_TS:-0}" ] 2>/dev/null; then
+        if [ -n "$MARK_TS" ] && [ "${MAX_LS:-0}" -le "${MARK_TS:-0}" ] 2>/dev/null; then
           continue
         fi
-        rm -f "$TOMB"
+        rm -f "$MARK"
       fi
 
       PARSED=$(jq -c --argjson now "$NOW" --argjson diffmap "$DIFF_MAP" --argjson accmap "$ACCEPT_MAP" --argjson rejmap "$REJECT_MAP" "$JQ_DEFS"'
