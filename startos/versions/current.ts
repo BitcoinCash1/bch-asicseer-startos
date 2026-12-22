@@ -1,4 +1,6 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
+import { mkdir, readdir, rename } from 'node:fs/promises'
+import { sdk } from '../sdk'
 
 export const current = VersionInfo.of({
   version: '1.5.4:32',
@@ -15,7 +17,29 @@ export const current = VersionInfo.of({
 - Hide dans le tableau de bord fonctionne désormais aussi pour les adresses chipnet, testnet et regtest (bchtest: et bchreg:), qu’il refusait auparavant.`,
   },
   migrations: {
-    up: async ({ effects }) => {},
+    up: async () => {
+      // The pool treats dotfiles in users/ as user records at startup.
+      const logDir = sdk.volumes.main.subpath('pool/log')
+      const usersDir = `${logDir}/users`
+      const hiddenDir = `${logDir}/hidden`
+      const prefix = '.tomb.'
+      const entries = await readdir(usersDir, { withFileTypes: true }).catch(
+        (error: NodeJS.ErrnoException) => {
+          if (error.code === 'ENOENT') return []
+          throw error
+        },
+      )
+      const markers = entries.filter(
+        (entry) => entry.isFile() && entry.name.startsWith(prefix),
+      )
+      if (!markers.length) return
+
+      await mkdir(hiddenDir, { recursive: true })
+      for (const { name } of markers) {
+        const address = name.slice(prefix.length)
+        await rename(`${usersDir}/${name}`, `${hiddenDir}/${address}`)
+      }
+    },
     down: IMPOSSIBLE,
   },
 })
