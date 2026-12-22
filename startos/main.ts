@@ -59,7 +59,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
   const node = settings?.node ?? 'bitcoincashd'
 
   const mounts = sdk.Mounts.of().mountVolume({
-    volumeId: 'main',
+    volume: sdk.volumes.main,
     subpath: null,
     mountpoint: rootDir,
     readonly: false,
