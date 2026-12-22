@@ -1,6 +1,7 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 import { mkdir, readdir, rename } from 'node:fs/promises'
 import { sdk } from '../sdk'
+import { payoutAddressTaskReplayId } from '../utils'
 
 export const current = VersionInfo.of({
   version: '1.5.4:32',
@@ -32,7 +33,7 @@ export const current = VersionInfo.of({
 - Correction : si l’adresse de paiement et le nœud sont sur des chaînes différentes, revenir au bon nœud relance maintenant le pool. Avant, il restait arrêté jusqu’à ce que vous exécutiez Configurer.`,
   },
   migrations: {
-    up: async () => {
+    up: async ({ effects }) => {
       // The pool treats dotfiles in users/ as user records at startup.
       const logDir = sdk.volumes.main.subpath('pool/log')
       const usersDir = `${logDir}/users`
@@ -47,13 +48,14 @@ export const current = VersionInfo.of({
       const markers = entries.filter(
         (entry) => entry.isFile() && entry.name.startsWith(prefix),
       )
-      if (!markers.length) return
-
-      await mkdir(hiddenDir, { recursive: true })
-      for (const { name } of markers) {
-        const address = name.slice(prefix.length)
-        await rename(`${usersDir}/${name}`, `${hiddenDir}/${address}`)
+      if (markers.length) {
+        await mkdir(hiddenDir, { recursive: true })
+        for (const { name } of markers) {
+          const address = name.slice(prefix.length)
+          await rename(`${usersDir}/${name}`, `${hiddenDir}/${address}`)
+        }
       }
+      await sdk.action.clearTask(effects, payoutAddressTaskReplayId)
     },
     down: IMPOSSIBLE,
   },

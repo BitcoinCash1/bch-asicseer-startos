@@ -175,14 +175,14 @@ Shows what to type into mining hardware — the address, and the username and pa
 
 Up to four, and one of them lands on another package.
 
-| Task                    | Raised on    | Severity    | Raised when                                               | Cleared when           |
-| ----------------------- | ------------ | ----------- | --------------------------------------------------------- | ---------------------- |
-| Select Node Backend     | This package | `critical`  | Install                                                   | The action runs        |
-| Configure               | This package | `critical`  | Install                                                   | The action runs        |
-| Configure (fee address) | This package | `important` | A start with no payout address, or one on the wrong chain | A valid address is set |
-| Register credential     | `flowee`     | `critical`  | Flowee is selected                                        | Flowee registers it    |
+| Task                    | Raised on    | Severity    | Raised when                                               | Cleared when                              |
+| ----------------------- | ------------ | ----------- | --------------------------------------------------------- | ----------------------------------------- |
+| Select Node Backend     | This package | `critical`  | Install                                                   | The action runs                           |
+| Configure               | This package | `critical`  | Install                                                   | The action runs                           |
+| Configure (fee address) | This package | `important` | A start with no payout address, or one on the wrong chain | The saved address passes the chain check  |
+| Register credential     | `flowee`     | `critical`  | Flowee is selected                                        | Flowee registers it                       |
 
-**The payout task is raised from the start-up path**, with its own replay key, so it re-appears whenever the address goes missing or stops matching the chain — and is cleared explicitly once it does match. It is `important`, not `critical`: StartOS does not start a service again while a critical task is open, so switching the node back to the address's chain could not bring the pool up.
+**The payout task raised at startup never blocks a start.** The pool clears it when the saved address passes its chain check, including after switching back to the right node.
 
 ## Health Checks
 
