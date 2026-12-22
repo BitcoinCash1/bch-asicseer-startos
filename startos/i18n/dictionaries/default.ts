@@ -19,7 +19,7 @@ const dict = {
   // actions/connectionInfo.ts
   'Connection Info': 13,
   'Show what to enter on your mining hardware.': 14,
-  'No mining address is available yet. Start the pool and try again.': 15,
+  'No mining address is available. Check which mining addresses are enabled in the Interfaces tab.': 15,
   'Mining Address': 16,
   'Point your miner here': 17,
   'Use the Bitcoin Cash address you want a miner paid at as its username — every block the pool finds is split in its coinbase between the miners that worked on it, paid straight to those addresses. The payout address configured here receives only your pool fee.': 18,
