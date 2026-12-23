@@ -67,7 +67,7 @@ near-replica of that copy: every difference must be one of those listed below.
   is not packed. Never delete anything in `archive/`.
 - **What StartOS shows:** name from `title` in `startos/manifest/index.ts`,
   description and About text from `short`/`long` in `startos/manifest/i18n.ts`,
-  Instructions tab from `instructions.md` (required), logo from `icon.svg`.
+  Instructions tab from `instructions.md` (required), logo from `icon.png`.
 - **Commit and PR hygiene:** no session links, `Co-Authored-By` trailers or
   "Generated with" footers in commit messages, PR descriptions or comments.
   The Session Link Guard workflow fails any PR or push that carries one.
@@ -92,5 +92,5 @@ near-replica of that copy: every difference must be one of those listed below.
   (daily upstream tag check; sets `ASICSEER_REF` and `ASICSEER_COMMIT`, commits
   the bump to `master` through `scripts/with-deploy-key.sh`, whose push starts Tag and Release); `dependabot.yml`; `session-link-guard.yml`;
   `scripts/setup-vm-forwarding*` (LAN port forwarding for StartOS in a
-  libvirt/KVM VM); `archive/` (including the old `icon.png`); the matching
+  libvirt/KVM VM); `archive/` (including the older icons); the matching
   README/instructions notes.
