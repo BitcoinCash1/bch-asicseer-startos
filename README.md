@@ -178,15 +178,15 @@ Shows what to type into mining hardware — the address, and the username and pa
 
 Up to four, and one of them lands on another package — Flowee or Knuth, whichever is selected.
 
-| Task                    | Raised on    | Severity   | Raised when                                               | Cleared when           |
-| ----------------------- | ------------ | ---------- | --------------------------------------------------------- | ---------------------- |
-| Select Node Backend     | This package | `critical` | Install                                                   | The action runs        |
-| Configure               | This package | `critical` | Install                                                   | The action runs        |
-| Configure (fee address) | This package | `critical` | A start with no payout address, or one on the wrong chain | A valid address is set |
-| Register credential     | `flowee`     | `critical` | Flowee is selected                                        | Flowee registers it    |
-| Auto-Configure          | `knuth-bch`  | `critical` | Knuth is selected and its JSON-RPC or full mode is off    | Its settings match     |
+| Task                    | Raised on    | Severity    | Raised when                                               | Cleared when                             |
+| ----------------------- | ------------ | ----------- | --------------------------------------------------------- | ---------------------------------------- |
+| Select Node Backend     | This package | `critical`  | Install                                                   | The action runs                          |
+| Configure               | This package | `critical`  | Install                                                   | The action runs                          |
+| Configure (fee address) | This package | `important` | A start with no payout address, or one on the wrong chain | The saved address passes the chain check |
+| Register credential     | `flowee`     | `critical`  | Flowee is selected                                        | Flowee registers it                      |
+| Auto-Configure          | `knuth-bch`  | `critical`  | Knuth is selected and its JSON-RPC or full mode is off    | Its settings match                       |
 
-**The payout task is raised from the start-up path**, with its own replay key, so it re-appears whenever the address goes missing or stops matching the chain — and is cleared explicitly once it does match.
+**The payout task raised at startup never blocks a start.** The pool clears it when the saved address passes its chain check, including after switching back to the right node.
 
 ## Health Checks
 
@@ -262,7 +262,7 @@ actions:
 tasks:
   - { action: select-node, severity: critical } # install
   - { action: configure, severity: critical } # install
-  - { action: configure, severity: critical, replayId: payout-address } # raised from main
+  - { action: configure, severity: important, replayId: payout-address } # raised from main
   - { on: flowee, action: create-dependent-credential, severity: critical } # when flowee selected
   - { on: knuth-bch, action: autoconfig, severity: critical, once: false } # when knuth selected
 health_checks:

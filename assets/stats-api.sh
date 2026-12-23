@@ -12,6 +12,8 @@ API_DIR="/var/www/html/api"
 CONF="/data/pool/asicseer.conf"
 # Sharelog files kept and counted: about four hours of block templates.
 SHARELOG_KEEP=500
+# Sharelog bytes kept and read, newest first.
+SHARELOG_MAX_BYTES=$((16 * 1024 * 1024))
 mkdir -p "$API_DIR"
 rm -f "${API_DIR}"/sharelog-debug-*.json
 
@@ -46,11 +48,17 @@ rpc_call() {
 # WebUI expects: hashrate5m (numeric H/s), workers, accepted, bestshare.
 read_pool_stats() {
   STATUS="/data/${1}/log/pool/pool.status"
-  # Count solved blocks from block files written by ckpool/asicseer-pool
-  BLOCKS_DIR="/data/${1}/log/pool/blocks"
+  # asicseer-pool writes one file per block it found.
+  # Orphaned blocks are renamed to N.orphaned and do not count. "diff" is the
+  # work of the round that ended with the block, in percent of one block.
   SOLVED=0
-  if [ -d "$BLOCKS_DIR" ]; then
-    SOLVED=$(ls "$BLOCKS_DIR" 2>/dev/null | wc -l | tr -d ' ')
+  SOLVED_DIFF=0
+  FOUND=$(find "/data/${1}/log/pool/blocks" -maxdepth 1 -type f \
+            \( -name '*.confirmed' -o -name '*.unconfirmed' \) -exec cat {} + 2>/dev/null \
+            | jq -rs '"\(length) \(map(.diff // 0) | add // 0)"' 2>/dev/null)
+  if [ -n "$FOUND" ]; then
+    SOLVED=${FOUND% *}
+    SOLVED_DIFF=${FOUND#* }
   fi
 
   if [ -s "$STATUS" ]; then
@@ -68,6 +76,7 @@ read_pool_stats() {
       runtime:     (.runtime // 0),
       diff:        ((.diff // "0") | if type == "string" then (tonumber // 0) else (. // 0) end),
       SolvedBlocks: '"$SOLVED"',
+      SolvedRounds: '"$SOLVED_DIFF"',
       status:      "ok",
       status_message: "Pool stats active"
     }' "$STATUS" 2>/dev/null || echo '{}'
@@ -126,33 +135,32 @@ read_workers_data() {
   # (accepted OR rejected) as one JSON line to
   # /data/{mode}/log/{blockheight}/{workbase}.sharelog, one file per block
   # template (about every 30s); the pool itself never reads them back.
-  # The counts cover the newest SHARELOG_KEEP files, and older files are
-  # deleted here so the logdir does not grow for as long as the pool runs.
+  # The counts cover the newest files, up to SHARELOG_KEEP of them and
+  # SHARELOG_MAX_BYTES in all; older files are deleted here so the logdir does
+  # not grow for as long as the pool runs. The newest file is always kept, and
+  # read only up to the byte bound.
   REJECT_MAP='{}'
   ACCEPT_MAP='{}'
-  SLFILES=$(find "/data/${1}/log" -mindepth 2 -maxdepth 2 -path "/data/${1}/log/[0-9a-f]*" \
-              -name '*.sharelog' -type f -printf '%T@ %p\n' 2>/dev/null \
-              | sort -rn | cut -d' ' -f2-)
-  printf '%s\n' "$SLFILES" | sed '/^$/d' | tail -n +$((SHARELOG_KEEP + 1)) | xargs -r rm -f
+  SLLIST=$(find "/data/${1}/log" -mindepth 2 -maxdepth 2 -path "/data/${1}/log/[0-9a-f]*" \
+              -name '*.sharelog' -type f -printf '%T@ %s %p\n' 2>/dev/null \
+              | sort -rn \
+              | awk -v keep="$SHARELOG_KEEP" -v max="$SHARELOG_MAX_BYTES" \
+                  '{ total += $2; print ((NR == 1 || (NR <= keep && total <= max)) ? "keep" : "drop"), $3 }')
+  printf '%s\n' "$SLLIST" | sed -n 's/^drop //p' | xargs -r rm -f
   # An hour untouched: the pool creates each height's directory before its first share.
   find "/data/${1}/log" -mindepth 1 -maxdepth 1 -type d -name '[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]' \
     -empty -mmin +60 -delete 2>/dev/null
-  SLFILES=$(printf '%s\n' "$SLFILES" | sed '/^$/d' | head -n "$SHARELOG_KEEP")
+  SLFILES=$(printf '%s\n' "$SLLIST" | sed -n 's/^keep //p')
   if [ -n "$SLFILES" ]; then
+    # A line the byte bound cuts short fails fromjson and is skipped.
     # shellcheck disable=SC2086
-    SHAREMAPS=$(cat $SLFILES 2>/dev/null \
-      | jq -cs '
-          (map(select((.workername // "") != ""))
-           | group_by(.workername)
-           | map({
-               wn: .[0].workername,
-               acc: (map(select(.result == true)) | length),
-               rej: (map(select(.result == false)) | length)
-             })) as $g
-          | {
-              acc: ($g | map({key: .wn, value: .acc}) | from_entries),
-              rej: ($g | map({key: .wn, value: .rej}) | from_entries)
-            }
+    SHAREMAPS=$(cat $SLFILES 2>/dev/null | head -c "$SHARELOG_MAX_BYTES" \
+      | jq -cnR '
+          reduce (inputs | fromjson? | select((.workername // "") != "")) as $s
+            ({acc: {}, rej: {}};
+             if $s.result == true then .acc[$s.workername] += 1
+             elif $s.result == false then .rej[$s.workername] += 1
+             else . end)
         ' 2>/dev/null)
     if [ -n "$SHAREMAPS" ]; then
       ACCEPT_MAP=$(printf '%s' "$SHAREMAPS" | jq -c '.acc // {}' 2>/dev/null) || ACCEPT_MAP='{}'

@@ -13,7 +13,7 @@ Every block the pool finds is split in its coinbase between the miners that work
 ## Getting set up
 
 1. **Install a Bitcoin Cash node first** and let it finish syncing. Bitcoin Cash Node, Bitcoin Cash Daemon, Flowee the Hub and Knuth all work. Mining against a node that has not caught up produces blocks the network will reject.
-2. Run **Select Node Backend** and choose the node you installed. If you chose Flowee the Hub, a task appears on Flowee to register the login the pool will use — run it, then restart Flowee. If you chose Knuth, a task appears on Knuth to turn JSON-RPC on and use its full database mode — run it.
+2. Run **Select Node Backend** and choose the node you installed. If you chose Flowee the Hub, a task appears on Flowee to register the login the pool will use — run it. Flowee restarts by itself. If you chose Knuth, a task appears on Knuth to turn JSON-RPC on and use its full database mode — run it.
 3. Run **Configure** and set your **Payout Address**. It has to belong to the same chain as your node: a `bitcoincash:` address for mainnet, `bchtest:` for the test chains, `bchreg:` for regtest. The pool will not mine until this is right, and the Mining health check tells you if it is not.
 4. Start the service. The **Node** health check turns green once your node is synced and answering.
 5. Run **Connection Info** and copy the address into your mining hardware.
@@ -26,7 +26,7 @@ Every block the pool finds is split in its coinbase between the miners that work
 
 ### Web Dashboard
 
-Current hashrate, accepted shares, connected workers, the best share found so far, and recent blocks. Workers appear a minute or two after they start submitting.
+Current hashrate, accepted shares, connected workers, the best share found so far, and how many blocks were found. Workers appear a minute or two after they start submitting.
 
 **Hide** on a worker row takes that address out of the list until it submits another share. It deletes nothing: the pool keeps the shares of that address and the payout credit it has built up.
 

@@ -14,7 +14,7 @@ export const selectNode = sdk.Action.withInput(
       'Choose which Bitcoin Cash node the pool gets its block templates from.',
     ),
     warning: i18n(
-      'The pool restarts against the new node. If that node is on a different chain, the accumulated share and hashrate figures are cleared, because they do not carry across chains.',
+      'The pool restarts against the new node. If that node is on a different chain, the accumulated share and hashrate figures are cleared, because they do not carry across chains. So are the list of found blocks and the payout credit miners have built up but not yet been paid.',
     ),
     allowedStatuses: 'any',
     group: null,

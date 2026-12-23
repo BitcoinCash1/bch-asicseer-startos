@@ -14,7 +14,7 @@ const dict = {
   'Starting Difficulty': 9,
   'The share difficulty a miner is given when it first connects. The pool raises or lowers it from there to match what the miner can actually do.': 10,
   'Disable Developer Donation': 11,
-  'ASICSeer donates a tenth of the pool fee — not of the block reward — to its author and to Bitcoin Cash Node. Turn this on to keep the whole fee.': 12,
+  'ASICSeer donates a fifth of the pool fee — not of the block reward — half of it to its author and half to Bitcoin Cash Node. Turn this on to keep the whole fee.': 12,
 
   // actions/connectionInfo.ts
   'Connection Info': 13,
@@ -31,7 +31,7 @@ const dict = {
   // actions/selectNode.ts
   'Select Node Backend': 23,
   'Choose which Bitcoin Cash node the pool gets its block templates from.': 24,
-  'The pool restarts against the new node. If that node is on a different chain, the accumulated share and hashrate figures are cleared, because they do not carry across chains.': 25,
+  'The pool restarts against the new node. If that node is on a different chain, the accumulated share and hashrate figures are cleared, because they do not carry across chains. So are the list of found blocks and the payout credit miners have built up but not yet been paid.': 25,
   'Node Backend': 26,
   'Choose a node you have installed. Blocks found before it has fully synced are rejected by the network.\n- Bitcoin Cash Node: nothing more to set up\n- Bitcoin Cash Daemon: nothing more to set up\n- Flowee the Hub: raises a task on Flowee to register the login the pool uses\n- Knuth: raises a task on Knuth to turn on JSON-RPC and its full database mode': 27,
   'Bitcoin Cash Node': 28,
@@ -55,7 +55,7 @@ const dict = {
   'Pool Mining': 37,
   'Stratum endpoint your mining hardware connects to': 38,
   'Web Dashboard': 39,
-  'Hashrate, shares, connected workers and block history': 40,
+  'Hashrate, shares, connected workers and blocks found': 40,
 
   // main.ts
   'Starting ASICSeer': 41,

@@ -7,6 +7,7 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
   const poolMulti = sdk.MultiHost.of(effects, 'pool-mining')
   const poolOrigin = await poolMulti.bindPort(poolPort, {
     protocol: null,
+    transport: 'tcp',
     preferredExternalPort: poolPort,
     addSsl: null,
     secure: { ssl: false },
@@ -30,7 +31,7 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
   const ui = sdk.createInterface(effects, {
     name: i18n('Web Dashboard'),
     id: uiInterfaceId,
-    description: i18n('Hashrate, shares, connected workers and block history'),
+    description: i18n('Hashrate, shares, connected workers and blocks found'),
     type: 'ui',
     masked: false,
     schemeOverride: null,
