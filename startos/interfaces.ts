@@ -7,6 +7,7 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
   const poolMulti = sdk.MultiHost.of(effects, 'pool-mining')
   const poolOrigin = await poolMulti.bindPort(poolPort, {
     protocol: null,
+    transport: 'tcp',
     preferredExternalPort: poolPort,
     addSsl: null,
     secure: { ssl: false },

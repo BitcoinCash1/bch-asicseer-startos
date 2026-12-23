@@ -1,7 +1,7 @@
 {
   "name": "bch-asicseer-startos",
   "dependencies": {
-    "@start9labs/start-sdk": "4.1.0",
+    "@start9labs/start-sdk": "5.0.1",
     "bitcoin-cash-daemon-startos": "github:Start9-Community/bitcoin-cash-daemon-startos#next",
     "bitcoin-cash-node-startos": "github:Start9-Community/bitcoin-cash-node-startos#next",
     "flowee-startos": "github:Start9-Community/flowee-the-hub-startos#next",
