@@ -31,7 +31,7 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
   const ui = sdk.createInterface(effects, {
     name: i18n('Web Dashboard'),
     id: uiInterfaceId,
-    description: i18n('Hashrate, shares, connected workers and block history'),
+    description: i18n('Hashrate, shares, connected workers and blocks found'),
     type: 'ui',
     masked: false,
     schemeOverride: null,

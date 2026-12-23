@@ -40,6 +40,21 @@ const addressPrefix = {
   regtest: 'bchreg:',
 }
 
+const LOG_TIME = '\\[\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\.\\d{3}\\]'
+
+/** Whole lines only: the pool also logs names that miners choose. */
+const countPoolLogLines = (log: string, pattern: string) => {
+  const line = new RegExp(`^${LOG_TIME} ${pattern}$`)
+  return log.split('\n').filter((entry) => line.test(entry)).length
+}
+
+const NODE_DOWN =
+  '(CRITICAL: No bitcoinds active!|No live current server in .+|Failed to get best block hash from .+)'
+
+/** Prints the end of the logs, then after a marker only the lines of the last 30 seconds. */
+const readPoolLog = (logdir: string) =>
+  `tail -qn 20 ${logdir}/*.log 2>/dev/null; printf '\\nRECENT\\n'; tail -qn 300 ${logdir}/*.log 2>/dev/null | awk -v since="$(date -d '-30 seconds' '+%Y-%m-%d %H:%M:%S')" 'substr($0, 2, 19) >= since'`
+
 export const main = sdk.setupMain(async ({ effects }) => {
   console.info(i18n('Starting ASICSeer'))
 
@@ -185,10 +200,13 @@ export const main = sdk.setupMain(async ({ effects }) => {
   await storeJson.merge(effects, { wipePending: false, lastNetwork: network })
 
   await asicseerConf.write(effects, {
-    btcd: [{ url: rpcAddress, auth: rpcUser, pass: rpcPassword, notify: true }],
+    // Nothing reports new blocks to the pool, so it has to ask the node itself.
+    btcd: [
+      { url: rpcAddress, auth: rpcUser, pass: rpcPassword, notify: false },
+    ],
     bchaddress: payoutAddress,
     bchsig: `/${settings?.poolIdentifier ?? 'ASICSeer'}/`,
-    blockpoll: 100,
+    blockpoll: 500,
     update_interval: 30,
     serverurl: [`[::]:${poolPort}`],
     mindiff: 1,
@@ -206,11 +224,12 @@ export const main = sdk.setupMain(async ({ effects }) => {
    */
   const miningReady = async () => {
     const log = await poolSub
-      .exec(['sh', '-c', `tail -n 20 ${rootDir}/pool/log/*.log 2>/dev/null`])
+      .exec(['sh', '-c', readPoolLog(`${rootDir}/pool/log`)])
       .then((r) => r.stdout?.toString() ?? '')
       .catch(() => '')
+    const [last = '', recent = ''] = log.split('\nRECENT\n')
 
-    if (/invalid b(tc|ch)address/i.test(log)) {
+    if (countPoolLogLines(last, 'Invalid bchaddress: .+ !.*') > 0) {
       return {
         result: 'failure',
         message: i18n(
@@ -219,7 +238,8 @@ export const main = sdk.setupMain(async ({ effects }) => {
         ),
       } as const
     }
-    if (/No bitcoinds active/i.test(log)) {
+    // A single refused request is no outage; a stopped node logs several lines a second.
+    if (countPoolLogLines(recent, NODE_DOWN) >= 3) {
       return {
         result: 'failure',
         message: i18n(
@@ -269,8 +289,12 @@ export const main = sdk.setupMain(async ({ effects }) => {
       ready: {
         display: i18n('Node'),
         fn: async () => {
+          // The node's `rpc.json` stays on its volume while the node is stopped.
+          const status = await sdk
+            .getStatus(effects, { packageId: node })
+            .once()
           const current = await nodeRpcJson.read().once()
-          if (!current) {
+          if (!current || !status?.started) {
             return {
               result: 'failure',
               message: i18n(

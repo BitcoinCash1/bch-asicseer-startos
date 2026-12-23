@@ -6,23 +6,20 @@
   var loggedInAddress = '' // current address filter (empty = show all)
 
   // ── Luck helpers ──────────────────────────────────────────────────
-  // pool.status "diff" = (accounted_diff_shares / network_diff) * 100
-  //   e.g. diff=150.0 means 1.5 blocks worth of work submitted total
-  // round_pct  = progress toward next block = diff - (solved * 100)
-  //   0% = just started / just found a block
-  //   100% = statistically due for next block
-  //   >100% = running over schedule (unlucky)
-  // luck_pct   = overall luck = solved / (diff/100) * 100
+  // stats.diff = work of the running round in percent of one block. The pool
+  //   starts it again at 0 with every block it finds.
+  //   100% = statistically due, >100% = running over schedule (unlucky)
+  // stats.SolvedRounds = the same figure, added up over the finished rounds
+  // luck_pct = blocks found / blocks expected for that work
   //   >100% = found more blocks than expected (lucky)
-  //   <100% = found fewer blocks than expected (unlucky)
   function computeLuck(stats) {
-    var diffPct = parseFloat(stats && stats.diff) || 0
     var solved = parseInt(stats && stats.SolvedBlocks) || 0
-    if (diffPct <= 0) return { roundPct: 0, luckPct: null, solved: solved }
-    var roundPct = diffPct - solved * 100
-    if (roundPct < 0) roundPct = 0
-    var luckPct = solved > 0 ? (solved * 10000) / diffPct : null
-    return { roundPct: roundPct, luckPct: luckPct, solved: solved }
+    var rounds = parseFloat(stats && stats.SolvedRounds) || 0
+    return {
+      roundPct: parseFloat(stats && stats.diff) || 0,
+      luckPct: solved > 0 && rounds > 0 ? (solved * 10000) / rounds : null,
+      solved: solved,
+    }
   }
 
   function formatLuckPct(pct) {

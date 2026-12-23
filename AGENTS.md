@@ -88,7 +88,7 @@ near-replica of that copy: every difference must be one of those listed below.
   others from its `public/rpc/rpc.json` (floor `1.10.0:1`, the first Knuth
   that publishes it) with a recurring autoconfig task on Knuth for JSON-RPC and
   full database mode (utils, dependencies, selectNode, manifest i18n, i18n);
-  `ALLOW_DOWNGRADE` in `current.ts`; `check-upstream.yml` + `scripts/auto-bump.sh`
+  polling for new blocks (`notify: false`), the timed node checks in `main.ts`, the kept `pool.log.1`, and the block count, Luck and share log bound of the dashboard; `ALLOW_DOWNGRADE` in `current.ts`; `check-upstream.yml` + `scripts/auto-bump.sh`
   (daily upstream tag check; sets `ASICSEER_REF` and `ASICSEER_COMMIT`, commits
   the bump to `master` through `scripts/with-deploy-key.sh`, whose push starts Tag and Release); `dependabot.yml`; `session-link-guard.yml`;
   `scripts/setup-vm-forwarding*` (LAN port forwarding for StartOS in a

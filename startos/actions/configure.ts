@@ -75,7 +75,7 @@ export const configure = sdk.Action.withInput(
     disableDevDonation: Value.toggle({
       name: i18n('Disable Developer Donation'),
       description: i18n(
-        'ASICSeer donates a tenth of the pool fee — not of the block reward — to its author and to Bitcoin Cash Node. Turn this on to keep the whole fee.',
+        'ASICSeer donates a fifth of the pool fee — not of the block reward — half of it to its author and half to Bitcoin Cash Node. Turn this on to keep the whole fee.',
       ),
       default: false,
     }),
